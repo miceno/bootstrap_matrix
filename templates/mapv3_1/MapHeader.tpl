@@ -298,6 +298,10 @@ a:hover {ldelim} outline: none; {rdelim}
 
 
     function ShowMeTheMap(){ldelim}
+     /* Do not initialize a map if ShowMap did not render the container. */
+     if (!document.getElementById("map")) {ldelim}
+         return;
+     {rdelim}
 
      if (DEBUGINFO) console.debug('Initializing Map');
      var marker_num = 0;
