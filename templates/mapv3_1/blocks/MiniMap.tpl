@@ -11,84 +11,92 @@
 {if !isset($showControls)}{assign var=showControls value=false}{/if}
 
 {g->callback type="mapv3.MiniMap" itemId=$item.id albumMarker=$albumMarker|default:true albumItems=$albumItems|default:2 useParentCoords=$useParentCoords|default:false}
-{if !empty($block.mapv3.MiniMap) and $block.mapv3.MiniMap.APIKey neq '' and !(empty($block.mapv3.MiniMap.mapCenter) and empty($block.mapv3.MiniMap.markers))}
+{if !empty($block.mapv3.MiniMap) and !(empty($block.mapv3.MiniMap.mapCenter) and empty($block.mapv3.MiniMap.markers))}
     <div class="{$class} clearfix">
-        {if $block.mapv3.MiniMap.blockNum == 1}{* Only include Google Maps script once *}
-            <script src="//maps.googleapis.com/maps/api/js?file=api&amp;v=3&amp;key={$block.mapv3.MiniMap.APIKey}"
-                    type="text/javascript"></script>
+        {if $block.mapv3.MiniMap.blockNum == 1}{* Only include Leaflet once *}
+            <link rel="stylesheet"
+                  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+                  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+                  crossorigin="">
+            <script type="text/javascript"
+                    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+                    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+                    crossorigin=""></script>
         {/if}
         <script type="text/javascript">
             //<![CDATA[
             {* Append the blockNum to the function name to make it unique in the document *}
             function load_map_{$block.mapv3.MiniMap.blockNum}() {ldelim}
-                if (true) {ldelim}
-                    var map = new google.maps.Map(document.getElementById("minimap-{$block.mapv3.MiniMap.blockNum}"),
-                        {ldelim}
-                            mapTypeId: {if $mapType eq 1}google.maps.MapTypeId.ROADMAP{elseif $mapType eq 2}google.maps.MapTypeId.SATELLITE{else}google.maps.MapTypeId.HYBRID{/if},
-                            center:
-                                {if !empty($block.mapv3.MiniMap.mapCenter)}{* already have a valid mapCenter *}
-                                    new google.maps.LatLng({$block.mapv3.MiniMap.mapCenter})
-                                {else}
-                                    new google.maps.LatLng(0, 0) {* Will reset to auto center after adding markers *}
-                                {/if},
-                            zoom: {$block.mapv3.MiniMap.mapZoom},
-                            {if $showControls}
-                            disableDefaultUI: false
-                            {else}
-                            disableDefaultUI: true
-                            {/if}
-                        {rdelim});
-
-                    {* Set up all the icons for the markers *}
-                    var marker_icons = {ldelim}{rdelim};
-                    {foreach from=$block.mapv3.MiniMap.markerIcons key=iconName item=icon}
-                    marker_icons["{$iconName}"] = {ldelim}
-                        icon : "{$icon.imgUrl}",
-                        scaledSize : new google.maps.Size({$icon.width}, {$icon.height}),
-                        size : new google.maps.Size({$icon.width}, {$icon.height}),
-                        anchor : new google.maps.Point({$icon.width}/2, {$icon.height})
-                        {rdelim};
-                    {/foreach}
-                    {* Now create and add the markers to the map *}
-                    var markerCoords;
-                    {if empty($block.mapv3.MiniMap.mapCenter)}
-                    var autoCenterBounds = new google.maps.LatLngBounds();
-                    var maxZoom = 0;
-                    {/if}
-                    {foreach from=$block.mapv3.MiniMap.markers item=marker}
-                    markerCoords = new google.maps.LatLng({$marker.GPS});
-                    {if empty($block.mapv3.MiniMap.mapCenter)}
-                    {if isset($marker.ZoomLevel)}
-                    {* Get the maximum zoom to prevent a useless super-zoomed-in view. *}
-                    maxZoom = Math.max(maxZoom, {$marker.ZoomLevel});
-                    {/if}
-                    autoCenterBounds.extend(markerCoords);
-                    {/if}
-                    new google.maps.Marker(
-                        {ldelim}
-                            position: markerCoords,
-                            clickable: false,
-                            map: map,
-                            title: "{$marker.title|escape:'javascript'}",
-                            icon: marker_icons["{$marker.icon}"].icon
-                        {rdelim});
-                    {/foreach}
-                    {if empty($block.mapv3.MiniMap.mapCenter)}{* Auto center and zoom based on markers to be shown *}
-                    map.setCenter(autoCenterBounds.getCenter(), Math.min(map.getBoundsZoomLevel(autoCenterBounds), maxZoom));
-                    {/if}
-
-                    {rdelim}
+                if (window.mapv3MiniMapLoaded_{$block.mapv3.MiniMap.blockNum}) {ldelim}
+                    return;
                 {rdelim}
+                if (typeof L === "undefined") {ldelim}
+                    return;
+                {rdelim}
+                window.mapv3MiniMapLoaded_{$block.mapv3.MiniMap.blockNum} = true;
 
-            //
-            <!-- Weird workaround onLoad hack for IE; Mozilla doesn't need this extra code -->
-            function init_map_{$block.mapv3.MiniMap.blockNum}() {ldelim}
-                if (arguments.callee.done) return;
-                arguments.callee.done = true;
+                var map = L.map("minimap-{$block.mapv3.MiniMap.blockNum}", {ldelim}
+                    zoomControl: {if $showControls}true{else}false{/if}
+                {rdelim});
+
+                L.tileLayer("https://{ldelim}s{rdelim}.tile.openstreetmap.org/{ldelim}z{rdelim}/{ldelim}x{rdelim}/{ldelim}y{rdelim}.png", {ldelim}
+                    maxZoom: 19,
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                {rdelim}).addTo(map);
+
+                {* Set up all the icons for the markers *}
+                var marker_icons = {ldelim}{rdelim};
+                {foreach from=$block.mapv3.MiniMap.markerIcons key=iconName item=icon}
+                marker_icons["{$iconName}"] = {ldelim}
+                    icon: "{$icon.imgUrl}",
+                    iconSize: [{$icon.width}, {$icon.height}],
+                    iconAnchor: [{$icon.width}/2, {$icon.height}]
+                {rdelim};
+                {/foreach}
+
+                {if !empty($block.mapv3.MiniMap.mapCenter)}
+                map.setView([{$block.mapv3.MiniMap.mapCenter}], {$block.mapv3.MiniMap.mapZoom});
+                {else}
+                var autoCenterBounds = L.latLngBounds([]);
+                var maxZoom = 0;
+                {/if}
+
+                {* Now create and add the markers to the map *}
+                {foreach from=$block.mapv3.MiniMap.markers item=marker}
+                var markerCoords = [{$marker.GPS}];
+                {if empty($block.mapv3.MiniMap.mapCenter)}
+                {if isset($marker.ZoomLevel)}
+                {* Get the maximum zoom to prevent a useless super-zoomed-in view. *}
+                maxZoom = Math.max(maxZoom, {$marker.ZoomLevel});
+                {/if}
+                autoCenterBounds.extend(markerCoords);
+                {/if}
+                L.marker(markerCoords, {ldelim}
+                    icon: L.icon({ldelim}
+                        iconUrl: marker_icons["{$marker.icon}"].icon,
+                        iconSize: marker_icons["{$marker.icon}"].iconSize,
+                        iconAnchor: marker_icons["{$marker.icon}"].iconAnchor
+                    {rdelim}),
+                    title: "{$marker.title|escape:'javascript'}"
+                {rdelim}).addTo(map);
+                {/foreach}
+
+                {if empty($block.mapv3.MiniMap.mapCenter)}
+                if (maxZoom > 0) {ldelim}
+                    map.fitBounds(autoCenterBounds, {ldelim}maxZoom: maxZoom{rdelim});
+                {rdelim} else {ldelim}
+                    map.fitBounds(autoCenterBounds);
+                {rdelim}
+                {/if}
+            {rdelim}
+
+            function mapv3ShowMiniMap_{$block.mapv3.MiniMap.blockNum}(button) {ldelim}
+                if (window.mapv3MiniMapLoaded_{$block.mapv3.MiniMap.blockNum} || typeof L === "undefined") {ldelim}
+                    return;
+                {rdelim}
+                button.style.display = "none";
                 load_map_{$block.mapv3.MiniMap.blockNum}();
-                {rdelim}
-
-            google.maps.event.addDomListener(window, 'load', init_map_{$block.mapv3.MiniMap.blockNum});
+            {rdelim}
             //]]>
         </script>
 
@@ -109,6 +117,10 @@
                 {/capture}
                 <h3>{g->text text="%s Location Map" arg1=$smarty.capture.itemTranslation}</h3>
             </div>
+            <button type="button" class="mapv3-minimap-show"
+                    onclick="mapv3ShowMiniMap_{$block.mapv3.MiniMap.blockNum}(this)">
+                {g->text text="Map"}
+            </button>
             <div id="minimap-{$block.mapv3.MiniMap.blockNum}" class="MiniGMap block-expandable-content gallery-google-map-container"></div>
         </div>
     </div>
