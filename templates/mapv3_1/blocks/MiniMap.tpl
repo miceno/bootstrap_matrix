@@ -9,6 +9,7 @@
 {if !isset($mapWidth)}{assign var=mapWidth value="100%"}{/if}
 {if !isset($mapType)}{assign var=mapType value=3}{/if}
 {if !isset($showControls)}{assign var=showControls value=false}{/if}
+{if !isset($miniMapMarkerScale)}{assign var=miniMapMarkerScale value=1.5}{/if}
 
 {g->callback type="mapv3.MiniMap" itemId=$item.id albumMarker=$albumMarker|default:true albumItems=$albumItems|default:2 useParentCoords=$useParentCoords|default:false}
 {if !empty($block.mapv3.MiniMap) and !(empty($block.mapv3.MiniMap.mapCenter) and empty($block.mapv3.MiniMap.markers))}
@@ -49,8 +50,8 @@
                 {foreach from=$block.mapv3.MiniMap.markerIcons key=iconName item=icon}
                 marker_icons["{$iconName}"] = {ldelim}
                     icon: "{$icon.imgUrl}",
-                    iconSize: [{$icon.width}, {$icon.height}],
-                    iconAnchor: [{$icon.width}/2, {$icon.height}]
+                    iconSize: [{$icon.width} * {$miniMapMarkerScale}, {$icon.height} * {$miniMapMarkerScale}],
+                    iconAnchor: [{$icon.width} * {$miniMapMarkerScale} / 2, {$icon.height} * {$miniMapMarkerScale}]
                 {rdelim};
                 {/foreach}
 
