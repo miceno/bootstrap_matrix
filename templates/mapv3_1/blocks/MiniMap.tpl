@@ -14,7 +14,7 @@
 {if !empty($block.mapv3.MiniMap) and $block.mapv3.MiniMap.APIKey neq '' and !(empty($block.mapv3.MiniMap.mapCenter) and empty($block.mapv3.MiniMap.markers))}
     <div class="{$class} clearfix">
         {if $block.mapv3.MiniMap.blockNum == 1}{* Only include Google Maps script once *}
-            <script src="//maps.googleapis.com/maps/api/js?file=api&amp;v=3&amp;key={$block.mapv3.MiniMap.APIKey}"
+            <script src="//maps.googleapis.com/maps/api/js?file=api&amp;v=3&amp;key={$block.mapv3.MiniMap.APIKey}&amp;channel=30"
                     type="text/javascript"></script>
         {/if}
         <script type="text/javascript">

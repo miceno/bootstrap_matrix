@@ -14,7 +14,7 @@ a:hover {ldelim} outline: none; {rdelim}
 {include file="modules/mapv3/includes/GoogleMap.css"}
 <!-- Google Maps script -->
 {if isset($mapv3.googleMapKey) and $mapv3.googleMapKey neq 'f'}
-<script src="//maps.googleapis.com/maps/api/js?file=api&amp;v=3&amp;key={$mapv3.googleMapKey}"
+<script src="//maps.googleapis.com/maps/api/js?file=api&amp;v=3&amp;key={$mapv3.googleMapKey}&amp;channel={if $mapv3.mode eq 'Pick'}20{else}10{/if}"
             type="text/javascript"></script>
 
 <script src="{g->url href="modules/mapv3/GoogleMap.js"}" type="text/javascript"></script>
