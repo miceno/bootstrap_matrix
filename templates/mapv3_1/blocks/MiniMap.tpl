@@ -13,6 +13,14 @@
 {g->callback type="mapv3.MiniMap" itemId=$item.id albumMarker=$albumMarker|default:true albumItems=$albumItems|default:2 useParentCoords=$useParentCoords|default:false}
 {if !empty($block.mapv3.MiniMap) and !(empty($block.mapv3.MiniMap.mapCenter) and empty($block.mapv3.MiniMap.markers))}
     <div class="{$class} clearfix">
+        {assign var=miniMapCoords value=$block.mapv3.MiniMap.mapCenter}
+        {if empty($miniMapCoords) and !empty($block.mapv3.MiniMap.markers)}
+            {foreach from=$block.mapv3.MiniMap.markers item=miniMapMarker name=miniMapMarkers}
+                {if $smarty.foreach.miniMapMarkers.first}
+                    {assign var=miniMapCoords value=$miniMapMarker.GPS}
+                {/if}
+            {/foreach}
+        {/if}
         {if $block.mapv3.MiniMap.blockNum == 1}{* Only include Leaflet once *}
             <link rel="stylesheet"
                   href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -94,7 +102,12 @@
                 if (window.mapv3MiniMapLoaded_{$block.mapv3.MiniMap.blockNum} || typeof L === "undefined") {ldelim}
                     return;
                 {rdelim}
+                var container = document.getElementById("minimap-{$block.mapv3.MiniMap.blockNum}");
+                if (!container) {ldelim}
+                    return;
+                {rdelim}
                 button.style.display = "none";
+                container.style.display = "block";
                 load_map_{$block.mapv3.MiniMap.blockNum}();
             {rdelim}
             //]]>
@@ -105,6 +118,7 @@
             {rdelim}
             .gallery-google-map-container {ldelim}
                 border:1px solid black;
+                display: none;
                 height: {$mapHeight}px;
                 max-height: 100%;
             {rdelim}
@@ -117,6 +131,12 @@
                 {/capture}
                 <h3>{g->text text="%s Location Map" arg1=$smarty.capture.itemTranslation}</h3>
             </div>
+            {if !empty($miniMapCoords)}
+                <div class="mapv3-minimap-coordinates">
+                    <span>{g->text text="Coordinates"}:</span>
+                    <strong>{$miniMapCoords|escape}</strong>
+                </div>
+            {/if}
             <button type="button" class="mapv3-minimap-show"
                     onclick="mapv3ShowMiniMap_{$block.mapv3.MiniMap.blockNum}(this)">
                 {g->text text="Map"}
