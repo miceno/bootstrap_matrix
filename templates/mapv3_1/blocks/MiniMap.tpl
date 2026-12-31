@@ -9,7 +9,7 @@
 {if !isset($mapWidth)}{assign var=mapWidth value="100%"}{/if}
 {if !isset($mapType)}{assign var=mapType value=3}{/if}
 {if !isset($showControls)}{assign var=showControls value=false}{/if}
-{if !isset($miniMapMarkerScale)}{assign var=miniMapMarkerScale value=1.5}{/if}
+{if !isset($miniMapMarkerScale)}{assign var=miniMapMarkerScale value=2}{/if}
 
 {g->callback type="mapv3.MiniMap" itemId=$item.id albumMarker=$albumMarker|default:true albumItems=$albumItems|default:2 useParentCoords=$useParentCoords|default:false}
 {if !empty($block.mapv3.MiniMap) and !(empty($block.mapv3.MiniMap.mapCenter) and empty($block.mapv3.MiniMap.markers))}
@@ -124,7 +124,7 @@
                 {/capture}
                 <h3>{g->text text="%s Location Map" arg1=$smarty.capture.itemTranslation}</h3>
             </div>
-            <button type="button" class="mapv3-minimap-show"
+            <button type="button" class="btn btn-primary mapv3-minimap-show"
                     onclick="mapv3ShowMiniMap_{$block.mapv3.MiniMap.blockNum}(this)">
                 {g->text text="Photo Map"}
             </button>
