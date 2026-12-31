@@ -126,7 +126,7 @@
             </div>
             <button type="button" class="btn btn-primary mapv3-minimap-show"
                     onclick="mapv3ShowMiniMap_{$block.mapv3.MiniMap.blockNum}(this)">
-                {g->text text="Photo Map"}
+               <span class="glyphicon glyphicon-map-marker" aria-hidden="true"></span> {g->text text="Photo Map"}
             </button>
             <div id="minimap-{$block.mapv3.MiniMap.blockNum}" class="MiniGMap block-expandable-content gallery-google-map-container"></div>
         </div>
